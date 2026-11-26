@@ -18,3 +18,15 @@ def client():
     for db in ("test_raw", "test_mart"):
         c.command(f"DROP DATABASE IF EXISTS {db}")
     c.close()
+
+
+@pytest.fixture(scope="session")
+def loaded(client):
+    from src.load import load_csv
+    from src.sqlrun import run_sql_file
+
+    root = Path(__file__).resolve().parent.parent
+    run_sql_file(client, root / "sql" / "00_raw.sql", raw="test_raw")
+    load_csv(client, root / "tests" / "fixtures" / "events_small.csv", raw="test_raw")
+    yield client
+    client.command("DROP TABLE IF EXISTS test_raw.events")
