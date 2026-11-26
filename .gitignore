@@ -1,1 +1,10 @@
 .superpowers/
+.env
+data/
+*.csv
+!tests/fixtures/*.csv
+*.parquet
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
