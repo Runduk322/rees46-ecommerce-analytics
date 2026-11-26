@@ -6,7 +6,9 @@ services:
       - "8123:8123"
       - "9000:9000"
     volumes:
-      - D:/data/rees46/clickhouse:/var/lib/clickhouse
+      # named volume (ext4 inside the Docker VM on D:\docker); a Windows bind mount (9p)
+      # breaks MergeTree part renames with "Permission denied"
+      - clickhouse_data:/var/lib/clickhouse
       - D:/data/rees46/raw:/data/raw:ro
     env_file: .env
     environment:
@@ -17,3 +19,6 @@ services:
       nofile:
         soft: 262144
         hard: 262144
+
+volumes:
+  clickhouse_data:
