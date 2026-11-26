@@ -11,7 +11,8 @@ services:
     env_file: .env
     environment:
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
-    mem_limit: 16g
+    mem_limit: 10g
+    cpus: 6
     ulimits:
       nofile:
         soft: 262144
