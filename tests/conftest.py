@@ -28,5 +28,7 @@ def loaded(client):
     root = Path(__file__).resolve().parent.parent
     run_sql_file(client, root / "sql" / "00_raw.sql", raw="test_raw")
     load_csv(client, root / "tests" / "fixtures" / "events_small.csv", raw="test_raw")
+    run_sql_file(client, root / "sql" / "10_quality.sql", raw="test_raw", mart="test_mart", bot_daily_views=1000)
     yield client
+    client.command("DROP VIEW IF EXISTS test_mart.events_clean")
     client.command("DROP TABLE IF EXISTS test_raw.events")
