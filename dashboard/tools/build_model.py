@@ -151,6 +151,13 @@ MEASURES = {
          'FORMAT ( MIN ( elasticity_by_category[ci_low] ), "0.00" ) & " … " & FORMAT ( MAX ( elasticity_by_category[ci_high] ), "0.00" )'),
         ("95% ДИ (без 15–18.11)", F_PRICE, None,
          'FORMAT ( MIN ( elasticity_by_category[ci_low_robust] ), "0.00" ) & " … " & FORMAT ( MAX ( elasticity_by_category[ci_high_robust] ), "0.00" )'),
+        # компактная форма «оценка [95% ДИ]» для таблицы на странице «Выручка и цены»
+        ("Оценка и ДИ (как в плане)", F_PRICE, None,
+         'FORMAT ( AVERAGE ( elasticity_by_category[estimate] ), "0.00" ) & "  [" & FORMAT ( MIN ( elasticity_by_category[ci_low] ), "0.00" ) '
+         '& "; " & FORMAT ( MAX ( elasticity_by_category[ci_high] ), "0.00" ) & "]"'),
+        ("Оценка и ДИ (без 15–18.11)", F_PRICE, None,
+         'FORMAT ( AVERAGE ( elasticity_by_category[estimate_robust] ), "0.00" ) & "  [" & FORMAT ( MIN ( elasticity_by_category[ci_low_robust] ), "0.00" ) '
+         '& "; " & FORMAT ( MAX ( elasticity_by_category[ci_high_robust] ), "0.00" ) & "]"'),
         ("Товаров в оценке", F_PRICE, INT, "SUM ( elasticity_by_category[n_products] )"),
         ("Решение по промо", F_PRICE, None,
          'CONCATENATEX ( VALUES ( elasticity_by_category[verdict] ), elasticity_by_category[verdict], ", " )'),

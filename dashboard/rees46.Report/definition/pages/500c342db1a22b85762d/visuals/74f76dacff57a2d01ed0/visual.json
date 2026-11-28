@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "74f76dacff57a2d01ed0",
   "position": {
-    "x": 640,
+    "x": 448,
     "y": 434,
     "z": 9000,
     "height": 270,
-    "width": 624,
+    "width": 816,
     "tabOrder": 9000
   },
   "visual": {
@@ -53,12 +53,12 @@
                       "Entity": "elasticity_by_category"
                     }
                   },
-                  "Property": "Эластичность (как в плане)"
+                  "Property": "Оценка и ДИ (как в плане)"
                 }
               },
-              "queryRef": "elasticity_by_category.Эластичность (как в плане)",
-              "nativeQueryRef": "Эластичность (как в плане)",
-              "displayName": "Эластичность"
+              "queryRef": "elasticity_by_category.Оценка и ДИ (как в плане)",
+              "nativeQueryRef": "Оценка и ДИ (как в плане)",
+              "displayName": "Как в плане"
             },
             {
               "field": {
@@ -68,42 +68,12 @@
                       "Entity": "elasticity_by_category"
                     }
                   },
-                  "Property": "95% ДИ (как в плане)"
+                  "Property": "Оценка и ДИ (без 15–18.11)"
                 }
               },
-              "queryRef": "elasticity_by_category.95% ДИ (как в плане)",
-              "nativeQueryRef": "95% ДИ (как в плане)",
-              "displayName": "95% ДИ"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "elasticity_by_category"
-                    }
-                  },
-                  "Property": "Эластичность (без 15–18.11, эффект даты)"
-                }
-              },
-              "queryRef": "elasticity_by_category.Эластичность (без 15–18.11, эффект даты)",
-              "nativeQueryRef": "Эластичность (без 15–18.11, эффект даты)",
-              "displayName": "Без 15–18.11"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "elasticity_by_category"
-                    }
-                  },
-                  "Property": "95% ДИ (без 15–18.11)"
-                }
-              },
-              "queryRef": "elasticity_by_category.95% ДИ (без 15–18.11)",
-              "nativeQueryRef": "95% ДИ (без 15–18.11)",
-              "displayName": "95% ДИ "
+              "queryRef": "elasticity_by_category.Оценка и ДИ (без 15–18.11)",
+              "nativeQueryRef": "Оценка и ДИ (без 15–18.11)",
+              "displayName": "Без 15–18.11, эффект даты"
             },
             {
               "field": {
@@ -149,7 +119,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             }
@@ -162,7 +132,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -204,7 +174,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ценовая эластичность спроса, топ-10 категорий (продвигать скидками, если весь 95% ДИ левее −1)'"
+                  "Value": "'Ценовая эластичность, топ-10 категорий: оценка [95% ДИ]; продвигать скидками, если весь ДИ левее −1'"
                 }
               }
             },

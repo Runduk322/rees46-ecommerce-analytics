@@ -19,6 +19,14 @@ table elasticity_by_category
 		displayFolder: Цены и ассортимент
 		lineageTag: 7685bf98-9310-5abf-8138-454ef6458919
 
+	measure 'Оценка и ДИ (как в плане)' = FORMAT ( AVERAGE ( elasticity_by_category[estimate] ), "0.00" ) & "  [" & FORMAT ( MIN ( elasticity_by_category[ci_low] ), "0.00" ) & "; " & FORMAT ( MAX ( elasticity_by_category[ci_high] ), "0.00" ) & "]"
+		displayFolder: Цены и ассортимент
+		lineageTag: 08b7d887-35aa-5399-9bd9-e04a1bafb455
+
+	measure 'Оценка и ДИ (без 15–18.11)' = FORMAT ( AVERAGE ( elasticity_by_category[estimate_robust] ), "0.00" ) & "  [" & FORMAT ( MIN ( elasticity_by_category[ci_low_robust] ), "0.00" ) & "; " & FORMAT ( MAX ( elasticity_by_category[ci_high_robust] ), "0.00" ) & "]"
+		displayFolder: Цены и ассортимент
+		lineageTag: ef5aa348-d94c-5f2f-a392-691224cb1d6f
+
 	measure 'Товаров в оценке' = SUM ( elasticity_by_category[n_products] )
 		formatString: #,0
 		displayFolder: Цены и ассортимент

@@ -100,8 +100,12 @@ class Page:
                "drillFilterOtherVisuals": True}
         return self.add(key, x, y, w, h, vis)
 
-    def card(self, key, x, y, w, h, field, label=None, size=22, wrap=False):
-        objects = {"labels": [{"properties": props(fontSize=size, wordWrap=wrap) if wrap else props(fontSize=size)}],
+    def card(self, key, x, y, w, h, field, label=None, size=22, wrap=False, units=None):
+        """units: единицы отображения (1 = без сокращений «млн»; None = авто, как задано в Power BI)."""
+        lab = props(fontSize=size, wordWrap=wrap) if wrap else props(fontSize=size)
+        if units is not None:
+            lab["labelDisplayUnits"] = lit(units)
+        objects = {"labels": [{"properties": lab}],
                    "categoryLabels": [{"properties": props(show=label is None, fontSize=10)}]}
         vco = {"title": [{"properties": props(show=label is not None, text=label or "", fontSize=10,
                                               fontColor=MUTED)}]}
@@ -128,16 +132,16 @@ class Page:
                "drillFilterOtherVisuals": True}
         return self.add(key, x, y, w, h, vis)
 
-    def table(self, key, vtype, x, y, w, h, title, roles, sort=None, objects=None):
+    def table(self, key, vtype, x, y, w, h, title, roles, sort=None, objects=None, font=10):
         qs = {role: {"projections": [proj(f, display=d) for f, d in fields]} for role, fields in roles.items()}
         query = {"queryState": qs}
         if sort:
             query["sortDefinition"] = {"sort": [{"field": f, "direction": d} for f, d in sort], "isDefaultSort": True}
-        obj = {"values": [{"properties": props(fontSize=10)}],
-               "columnHeaders": [{"properties": props(fontSize=10, wordWrap=True)}],
+        obj = {"values": [{"properties": props(fontSize=font)}],
+               "columnHeaders": [{"properties": props(fontSize=font, wordWrap=True)}],
                "total": [{"properties": props(totals=False)}]}
         if vtype == "pivotTable":
-            obj["rowHeaders"] = [{"properties": props(fontSize=10)}]
+            obj["rowHeaders"] = [{"properties": props(fontSize=font)}]
             obj["subTotals"] = [{"properties": props(rowSubtotals=False, columnSubtotals=False)}]
             obj.pop("total")
         for k, v in (objects or {}).items():
@@ -163,11 +167,11 @@ K, G, FC, CR, ABC, EL = "kpi_daily", "gmv_daily", "funnel_by_category", "categor
 CO, CC, SH, D = "cohort_retention", "capture_curve", "score_hist", "dim_date"
 
 
-def cards_row(page, y, h, fields):
+def cards_row(page, y, h, fields, units=None):
     n = len(fields)
     w = (W - 2 * M - (n - 1) * GAP) // n
     for i, (key, f) in enumerate(fields):
-        page.card(key, M + i * (w + GAP), y, w, h, f)
+        page.card(key, M + i * (w + GAP), y, w, h, f, units=units)
 
 
 def page_funnel():
@@ -202,14 +206,16 @@ def page_funnel():
 def page_revenue():
     p = Page("revenue", "Выручка и цены",
              "GMV = сумма цен покупок, у.е. Заказ = сессия с покупкой. Полосы на графике — аномалии данных и события.")
+    # Карточки без автосокращения «млн»: заказы и покупки — полным числом с разделителем тысяч
     cards_row(p, 68, 80, [("gmv", measure(K, "GMV (млн у.е.)")), ("orders", measure(K, "Заказы")),
-                          ("purchases", measure(K, "Покупки")), ("aov", measure(K, "Средний чек (у.е.)"))])
+                          ("purchases", measure(K, "Покупки")), ("aov", measure(K, "Средний чек (у.е.)"))], units=1)
+    # Ряд 2: GMV по дням (широко) + ABC; ряд 3: доли категорий + таблица эластичности (все столбцы без прокрутки)
+    y2, h2, w_gmv = 160, 262, 820
     gmv = measure(G, "GMV за день (у.е.)")
     gap, sale, bf = (measure(G, "15.11: нет покупок в данных"), measure(G, "16–17.11: всплеск распродажи"),
                      measure(G, "29.11: Чёрная пятница"))
-    p.chart("gmv_daily", "lineStackedColumnComboChart", M, 160, W - 2 * M, 262,
-            "GMV по дням, у.е. (15.11 — 0 покупок при 6,2 млн событий; 16–17.11 — всплеск, вероятно, перенос; "
-            "29.11 — Чёрная пятница)",
+    p.chart("gmv_daily", "lineStackedColumnComboChart", M, y2, w_gmv, h2,
+            "GMV по дням, у.е.: 15.11 — 0 покупок при 6,2 млн событий; 16–17.11 — всплеск; 29.11 — Чёрная пятница",
             {"Category": [(column(D, "date"), "Дата")],
              "ColumnY": [(gap, None), (sale, None), (bf, None)],
              "Y": [(gmv, "GMV за день")],
@@ -218,29 +224,28 @@ def page_revenue():
             sort=[(column(D, "date"), "Ascending")],
             objects={"lineStyles": [{"properties": props(strokeWidth=2, showMarker=True)}],
                      "valueAxis": [{"properties": props(fontSize=9, showAxisTitle=False, secShow=False)}]})
-    y3, h3 = 434, 270
-    w1 = 300
     share_p, share_r = measure(ABC, "Доля товаров"), measure(ABC, "Доля выручки")
-    p.chart("abc", "clusteredColumnChart", M, y3, w1, h3, "ABC товаров: доля товаров и доля выручки",
+    x_abc = M + w_gmv + GAP
+    p.chart("abc", "clusteredColumnChart", x_abc, y2, W - M - x_abc, h2, "ABC товаров: доля товаров и доля выручки",
             {"Category": [(column(ABC, "abc_class"), "Класс")], "Y": [(share_p, None), (share_r, None)]},
             colors=[(share_p, GREY), (share_r, BLUE)], sort=[(column(ABC, "abc_class"), "Ascending")],
             objects={"labels": [{"properties": props(show=True, fontSize=8)}]})
+    y3, h3, w_cat = 434, 270, 420
     cat_share = measure(CR, "Доля выручки категории")
-    p.chart("cat_rev", "clusteredBarChart", M + w1 + GAP, y3, w1, h3, "Доля выручки по категориям",
+    p.chart("cat_rev", "clusteredBarChart", M, y3, w_cat, h3, "Доля выручки по категориям",
             {"Category": [(column(CR, "category_l1"), "Категория")], "Y": [(cat_share, None)]},
             colors=[(cat_share, BLUE)], sort=[(cat_share, "Descending")], legend=False,
-            objects={"labels": [{"properties": props(show=True, fontSize=8)}]})
-    x3 = M + 2 * (w1 + GAP)
+            objects={"labels": [{"properties": props(show=True, fontSize=8)}],
+                     "categoryAxis": [{"properties": props(fontSize=8, showAxisTitle=False)}]})
+    x3 = M + w_cat + GAP
     p.table("elasticity", "tableEx", x3, y3, W - M - x3, h3,
-            "Ценовая эластичность спроса, топ-10 категорий (продвигать скидками, если весь 95% ДИ левее −1)",
+            "Ценовая эластичность, топ-10 категорий: оценка [95% ДИ]; продвигать скидками, если весь ДИ левее −1",
             {"Values": [(column(EL, "category_l1"), "Категория"),
                         (measure(EL, "Товаров в оценке"), "Товаров"),
-                        (measure(EL, "Эластичность (как в плане)"), "Эластичность"),
-                        (measure(EL, "95% ДИ (как в плане)"), "95% ДИ"),
-                        (measure(EL, "Эластичность (без 15–18.11, эффект даты)"), "Без 15–18.11"),
-                        (measure(EL, "95% ДИ (без 15–18.11)"), "95% ДИ "),
+                        (measure(EL, "Оценка и ДИ (как в плане)"), "Как в плане"),
+                        (measure(EL, "Оценка и ДИ (без 15–18.11)"), "Без 15–18.11, эффект даты"),
                         (column(EL, "verdict"), "Решение")]},
-            sort=[(column(EL, "revenue_rank"), "Ascending")])
+            sort=[(column(EL, "revenue_rank"), "Ascending")], font=9)
     return p
 
 
