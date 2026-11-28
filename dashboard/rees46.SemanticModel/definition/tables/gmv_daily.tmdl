@@ -1,0 +1,116 @@
+table gmv_daily
+	lineageTag: 12afe28b-bf0b-56b8-9835-cbbdcc79bd7e
+
+	measure 'GMV за день (у.е.)' = SUM ( gmv_daily[gmv] )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: 45742a89-2364-5817-a5ac-bfcdd84f8189
+
+	measure '15.11: нет покупок в данных' = VAR _peak = MAXX ( ALL ( gmv_daily ), gmv_daily[gmv] ) RETURN IF ( CALCULATE ( COUNTROWS ( gmv_daily ), gmv_daily[is_gap] = TRUE () ) > 0, _peak )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: 10b288cb-40c5-5caf-9222-9ddf976bbd87
+
+	measure '16–17.11: всплеск распродажи' = VAR _peak = MAXX ( ALL ( gmv_daily ), gmv_daily[gmv] ) RETURN IF ( CALCULATE ( COUNTROWS ( gmv_daily ), gmv_daily[is_sale] = TRUE () ) > 0, _peak )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: dfdfbd6a-40bb-5221-aefc-a380eedfb935
+
+	measure '29.11: Чёрная пятница' = VAR _peak = MAXX ( ALL ( gmv_daily ), gmv_daily[gmv] ) RETURN IF ( CALCULATE ( COUNTROWS ( gmv_daily ), gmv_daily[is_bf] = TRUE () ) > 0, _peak )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: cea1aa39-fa8e-5f6b-a7cd-f89267e86709
+
+	measure 'Событие дня' = CONCATENATEX ( FILTER ( VALUES ( gmv_daily[event_label] ), gmv_daily[event_label] <> "" ), gmv_daily[event_label], ", " )
+		displayFolder: Выручка
+		lineageTag: 33226b29-fc7f-5835-a901-0e9c88ee324f
+
+	column date
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 7c8ffbcb-3f94-5ba8-8df9-621df8c8e6f1
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column gmv
+		dataType: double
+		formatString: #,0
+		lineageTag: 53407ffa-00d1-5a85-8dec-1ce848656851
+		summarizeBy: sum
+		sourceColumn: gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchases
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8f440858-d5d6-5ed5-ad28-bd9a34a1187b
+		summarizeBy: sum
+		sourceColumn: purchases
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: ca4aa7e1-d04d-53d6-9fda-5f55c023ea65
+		summarizeBy: sum
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_gap
+		dataType: boolean
+		lineageTag: 318b5b1f-eb3a-5ca0-a8dc-535bc0961b72
+		summarizeBy: none
+		sourceColumn: is_gap
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_sale
+		dataType: boolean
+		lineageTag: 47343848-3c43-5939-8781-a89b0d6552e0
+		summarizeBy: none
+		sourceColumn: is_sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_bf
+		dataType: boolean
+		lineageTag: 2fec18da-eb81-50f8-b76c-c41966b7c6dd
+		summarizeBy: none
+		sourceColumn: is_bf
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_label
+		dataType: string
+		lineageTag: 8bbe9afb-e95e-5cc1-8d97-cf49caeaf9d6
+		summarizeBy: none
+		sourceColumn: event_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column gmv_event
+		dataType: double
+		formatString: #,0
+		lineageTag: 9a4f1dfb-bdb0-5a7f-9cd5-a037e88c6c04
+		summarizeBy: sum
+		sourceColumn: gmv_event
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gmv_daily = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\gmv_daily.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"date", type date}, {"gmv", type number}, {"purchases", Int64.Type}, {"orders", Int64.Type}, {"is_gap", type logical}, {"is_sale", type logical}, {"is_bf", type logical}, {"event_label", type text}, {"gmv_event", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

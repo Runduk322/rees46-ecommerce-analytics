@@ -1,0 +1,77 @@
+table dim_date
+	lineageTag: 055db218-4543-592e-b4b0-fbcef2ce130e
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd.mm.yyyy
+		lineageTag: 4df0b840-055d-5ab3-a21c-a89b4154e7c1
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: c8603b86-fb9e-5af6-86f5-9f6913c74618
+		summarizeBy: sum
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: 98bea1b3-96b1-5523-abcc-31411aab4de5
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 4c195c9e-1f1c-5067-ae60-068d909c9f26
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column weekday
+		dataType: string
+		lineageTag: 8f6cd6a5-d6f2-58f4-a203-a91a7ebfd280
+		summarizeBy: none
+		sourceColumn: weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_n
+		dataType: int64
+		formatString: 0
+		lineageTag: ff5cbc5f-181c-518e-8ba8-9f8d66eb1b78
+		summarizeBy: sum
+		sourceColumn: weekday_n
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Даты = List.Dates(#date(2019, 10, 1), 61, #duration(1, 0, 0, 0)),
+				    Таблица = Table.FromList(Даты, Splitter.SplitByNothing(), {"date"}),
+				    Тип = Table.TransformColumnTypes(Таблица, {{"date", type date}}),
+				    День = Table.AddColumn(Тип, "day", each Date.Day([date]), Int64.Type),
+				    Месяц = Table.AddColumn(День, "month", each if Date.Month([date]) = 10 then "Октябрь 2019" else "Ноябрь 2019", type text),
+				    Неделя = Table.AddColumn(Месяц, "week_start", each Date.StartOfWeek([date], Day.Monday), type date),
+				    НомерДня = Table.AddColumn(Неделя, "weekday_n", each Date.DayOfWeek([date], Day.Monday) + 1, Int64.Type),
+				    ДеньНедели = Table.AddColumn(НомерДня, "weekday", each {"пн", "вт", "ср", "чт", "пт", "сб", "вс"}{[weekday_n] - 1}, type text)
+				in
+				    ДеньНедели
+
+	annotation PBI_ResultType = Table

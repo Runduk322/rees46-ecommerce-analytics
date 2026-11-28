@@ -1,0 +1,138 @@
+table elasticity_by_category
+	lineageTag: 597da90b-4e20-5392-a8bf-9df7217fb598
+
+	measure 'Эластичность (как в плане)' = AVERAGE ( elasticity_by_category[estimate] )
+		formatString: 0.00
+		displayFolder: Цены и ассортимент
+		lineageTag: 67cb1a07-67d7-58d6-8204-cbc3aaff014c
+
+	measure 'Эластичность (без 15–18.11, эффект даты)' = AVERAGE ( elasticity_by_category[estimate_robust] )
+		formatString: 0.00
+		displayFolder: Цены и ассортимент
+		lineageTag: db4a7ce1-0da2-56b4-85d4-65bd836f89ef
+
+	measure '95% ДИ (как в плане)' = FORMAT ( MIN ( elasticity_by_category[ci_low] ), "0.00" ) & " … " & FORMAT ( MAX ( elasticity_by_category[ci_high] ), "0.00" )
+		displayFolder: Цены и ассортимент
+		lineageTag: edc656d0-97c6-5f6a-a934-0b6b4fe98354
+
+	measure '95% ДИ (без 15–18.11)' = FORMAT ( MIN ( elasticity_by_category[ci_low_robust] ), "0.00" ) & " … " & FORMAT ( MAX ( elasticity_by_category[ci_high_robust] ), "0.00" )
+		displayFolder: Цены и ассортимент
+		lineageTag: 7685bf98-9310-5abf-8138-454ef6458919
+
+	measure 'Товаров в оценке' = SUM ( elasticity_by_category[n_products] )
+		formatString: #,0
+		displayFolder: Цены и ассортимент
+		lineageTag: aa04b17d-94b5-5036-8a7a-738e49091ff8
+
+	measure 'Решение по промо' = CONCATENATEX ( VALUES ( elasticity_by_category[verdict] ), elasticity_by_category[verdict], ", " )
+		displayFolder: Цены и ассортимент
+		lineageTag: a367c9ef-e07b-54c6-b84f-c19b36bf0928
+
+	column category_l1
+		dataType: string
+		lineageTag: 62f84359-7c07-5fa6-9cf5-23974d0f9aed
+		summarizeBy: none
+		sourceColumn: category_l1
+		sortByColumn: revenue_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b236e3e-8624-526e-bbd6-87e52a0f22e3
+		summarizeBy: none
+		sourceColumn: revenue_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_products
+		dataType: int64
+		formatString: #,0
+		lineageTag: a378ab84-060c-5cb0-88b3-49d4a096b889
+		summarizeBy: sum
+		sourceColumn: n_products
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_obs
+		dataType: int64
+		formatString: #,0
+		lineageTag: a81785b1-41ac-5930-a33c-5956863c02fc
+		summarizeBy: sum
+		sourceColumn: n_obs
+
+		annotation SummarizationSetBy = Automatic
+
+	column estimate
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2e65cff3-fb68-5385-b7ff-88d8d088ebb6
+		summarizeBy: sum
+		sourceColumn: estimate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_low
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9fa12c50-c19a-5d80-abf0-72b47754b73b
+		summarizeBy: sum
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_high
+		dataType: double
+		formatString: 0.00
+		lineageTag: d522adff-f748-5051-a3f5-cc83075f38a0
+		summarizeBy: sum
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column estimate_robust
+		dataType: double
+		formatString: 0.00
+		lineageTag: 538e1ce8-8673-5024-8e64-1923881f0d1e
+		summarizeBy: sum
+		sourceColumn: estimate_robust
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_low_robust
+		dataType: double
+		formatString: 0.00
+		lineageTag: 73102231-b623-5a66-aa65-3756e9385105
+		summarizeBy: sum
+		sourceColumn: ci_low_robust
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_high_robust
+		dataType: double
+		formatString: 0.00
+		lineageTag: 10331705-0a4b-5a7e-a778-18b8bfc2ca55
+		summarizeBy: sum
+		sourceColumn: ci_high_robust
+
+		annotation SummarizationSetBy = Automatic
+
+	column verdict
+		dataType: string
+		lineageTag: a2987542-4975-5578-bd48-251201465a1f
+		summarizeBy: none
+		sourceColumn: verdict
+
+		annotation SummarizationSetBy = Automatic
+
+	partition elasticity_by_category = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\elasticity_by_category.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"category_l1", type text}, {"revenue_rank", Int64.Type}, {"n_products", Int64.Type}, {"n_obs", Int64.Type}, {"estimate", type number}, {"ci_low", type number}, {"ci_high", type number}, {"estimate_robust", type number}, {"ci_low_robust", type number}, {"ci_high_robust", type number}, {"verdict", type text}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

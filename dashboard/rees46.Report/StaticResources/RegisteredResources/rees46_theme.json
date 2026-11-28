@@ -1,0 +1,128 @@
+{
+  "name": "rees46",
+  "dataColors": [
+    "#1F5FA8",
+    "#D9822B",
+    "#9AA5B1",
+    "#B23A48",
+    "#2E8B57",
+    "#6C4AB6",
+    "#E0B341",
+    "#3C9DD0"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2933",
+  "foregroundNeutralSecondary": "#52606D",
+  "backgroundLight": "#FFFFFF",
+  "backgroundNeutral": "#E1E5EA",
+  "tableAccent": "#1F5FA8",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E1E5EA"
+              }
+            },
+            "radius": 6
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#1F2933"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#E1E5EA"
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": "#52606D"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#52606D"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#52606D"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F6F8"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontSize": 22,
+            "color": {
+              "solid": {
+                "color": "#1F2933"
+              }
+            }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "fontSize": 10,
+            "color": {
+              "solid": {
+                "color": "#52606D"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

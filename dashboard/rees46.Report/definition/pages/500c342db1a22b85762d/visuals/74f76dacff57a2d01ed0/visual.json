@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "74f76dacff57a2d01ed0",
+  "position": {
+    "x": 640,
+    "y": 434,
+    "z": 9000,
+    "height": 270,
+    "width": 624,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "category_l1"
+                }
+              },
+              "queryRef": "elasticity_by_category.category_l1",
+              "nativeQueryRef": "category_l1",
+              "displayName": "Категория"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "Товаров в оценке"
+                }
+              },
+              "queryRef": "elasticity_by_category.Товаров в оценке",
+              "nativeQueryRef": "Товаров в оценке",
+              "displayName": "Товаров"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "Эластичность (как в плане)"
+                }
+              },
+              "queryRef": "elasticity_by_category.Эластичность (как в плане)",
+              "nativeQueryRef": "Эластичность (как в плане)",
+              "displayName": "Эластичность"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "95% ДИ (как в плане)"
+                }
+              },
+              "queryRef": "elasticity_by_category.95% ДИ (как в плане)",
+              "nativeQueryRef": "95% ДИ (как в плане)",
+              "displayName": "95% ДИ"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "Эластичность (без 15–18.11, эффект даты)"
+                }
+              },
+              "queryRef": "elasticity_by_category.Эластичность (без 15–18.11, эффект даты)",
+              "nativeQueryRef": "Эластичность (без 15–18.11, эффект даты)",
+              "displayName": "Без 15–18.11"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "95% ДИ (без 15–18.11)"
+                }
+              },
+              "queryRef": "elasticity_by_category.95% ДИ (без 15–18.11)",
+              "nativeQueryRef": "95% ДИ (без 15–18.11)",
+              "displayName": "95% ДИ "
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity_by_category"
+                    }
+                  },
+                  "Property": "verdict"
+                }
+              },
+              "queryRef": "elasticity_by_category.verdict",
+              "nativeQueryRef": "verdict",
+              "displayName": "Решение"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "elasticity_by_category"
+                  }
+                },
+                "Property": "revenue_rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ценовая эластичность спроса, топ-10 категорий (продвигать скидками, если весь 95% ДИ левее −1)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

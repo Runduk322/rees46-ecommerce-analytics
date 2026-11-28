@@ -1,0 +1,70 @@
+table cohort_retention
+	lineageTag: 388d7aa5-d1f3-55b0-addd-ee9dd72d8292
+
+	measure 'Удержание (неделя N ≥ 1)' = IF ( SELECTEDVALUE ( cohort_retention[week_n] ) = 0, BLANK (), DIVIDE ( SUM ( cohort_retention[buyers] ), SUM ( cohort_retention[cohort_size] ) ) )
+		formatString: 0.0%
+		displayFolder: Когорты
+		lineageTag: 4147cbe9-bd83-55e7-be6c-62c21af74cbe
+
+	measure 'Возврат в неделю 1' = CALCULATE ( DIVIDE ( SUM ( cohort_retention[buyers] ), SUM ( cohort_retention[cohort_size] ) ), cohort_retention[week_n] = 1 )
+		formatString: 0.0%
+		displayFolder: Когорты
+		lineageTag: 906d4474-6c14-5de4-8a42-0f09fb602c4b
+
+	column cohort_week
+		dataType: dateTime
+		formatString: dd.mm
+		lineageTag: 47ff3c51-e339-5f6c-992e-968be06b002b
+		summarizeBy: none
+		sourceColumn: cohort_week
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_n
+		dataType: int64
+		formatString: 0
+		lineageTag: b452b34b-706d-56b2-9258-1286d85e8155
+		summarizeBy: none
+		sourceColumn: week_n
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_size
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7fe36271-0042-5c82-b06a-45102a02768d
+		summarizeBy: sum
+		sourceColumn: cohort_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column buyers
+		dataType: int64
+		formatString: #,0
+		lineageTag: c1288e61-fff8-5574-a784-94a64832cd1e
+		summarizeBy: sum
+		sourceColumn: buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column retention
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6c84da8b-8acc-5adb-af49-336f8f776450
+		summarizeBy: sum
+		sourceColumn: retention
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cohort_retention = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\cohort_retention.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"cohort_week", type date}, {"week_n", Int64.Type}, {"cohort_size", Int64.Type}, {"buyers", Int64.Type}, {"retention", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,88 @@
+table capture_curve
+	lineageTag: fbfd84b6-1b29-5b55-98b2-279e7c109ed9
+
+	measure 'Захват: LightGBM' = SUM ( capture_curve[capture_lgbm] )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 9a8226d8-c4d6-5659-b368-9605ac714b87
+
+	measure 'Захват: логрегрессия RFM' = SUM ( capture_curve[capture_logreg] )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 5d6b7f8b-f62b-5d94-92f4-8fecfdd5b3a9
+
+	measure 'Захват: случайный обзвон' = SUM ( capture_curve[random] )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 61062004-a1ed-5fcf-b183-38eed67a8d35
+
+	measure 'Захват топ-10%: LightGBM' = CALCULATE ( SUM ( capture_curve[capture_lgbm] ), FILTER ( ALL ( capture_curve ), ABS ( capture_curve[share_contacted] - 0.1 ) < 0.000001 ) )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 608db1f5-c8e1-587c-82ff-8aef7f9c19f1
+
+	measure 'Захват топ-10%: логрегрессия' = CALCULATE ( SUM ( capture_curve[capture_logreg] ), FILTER ( ALL ( capture_curve ), ABS ( capture_curve[share_contacted] - 0.1 ) < 0.000001 ) )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 8a929e54-fda2-5e90-aa1a-3aaf8da11dd2
+
+	measure 'Захват топ-20%: LightGBM' = CALCULATE ( SUM ( capture_curve[capture_lgbm] ), FILTER ( ALL ( capture_curve ), ABS ( capture_curve[share_contacted] - 0.2 ) < 0.000001 ) )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 0d547512-f489-5eae-8f99-cf69a0c6b413
+
+	measure 'Lift топ-10%' = DIVIDE ( [Захват топ-10%: LightGBM], 0.1 )
+		formatString: 0.0"×"
+		displayFolder: Скоринг
+		lineageTag: 67301ab5-f4a2-5832-b42b-d105c9a6de8b
+
+	measure 'Итог скоринга' = "Топ-10% по скору = " & FORMAT ( [Захват топ-10%: LightGBM], "0.0%" ) & " покупателей, lift " & FORMAT ( [Lift топ-10%], "0.0" ) & "×"
+		displayFolder: Скоринг
+		lineageTag: cb7682d5-7b99-5252-a927-92d95c3e2e36
+
+	column share_contacted
+		dataType: double
+		formatString: 0%
+		lineageTag: c44dca64-99e7-5f39-ab1a-73e4f5199fd8
+		summarizeBy: none
+		sourceColumn: share_contacted
+
+		annotation SummarizationSetBy = Automatic
+
+	column capture_lgbm
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f97ac0c4-77d9-56ee-aa6e-9bc660542304
+		summarizeBy: sum
+		sourceColumn: capture_lgbm
+
+		annotation SummarizationSetBy = Automatic
+
+	column capture_logreg
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 00c76ea6-6646-5b32-8dd6-ff736e6583ee
+		summarizeBy: sum
+		sourceColumn: capture_logreg
+
+		annotation SummarizationSetBy = Automatic
+
+	column random
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 0546d1a5-b171-54bb-8470-04e24ee34e6e
+		summarizeBy: sum
+		sourceColumn: random
+
+		annotation SummarizationSetBy = Automatic
+
+	partition capture_curve = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\capture_curve.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"share_contacted", type number}, {"capture_lgbm", type number}, {"capture_logreg", type number}, {"random", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

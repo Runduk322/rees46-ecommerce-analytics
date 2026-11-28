@@ -1,0 +1,118 @@
+table score_hist
+	lineageTag: 07f7d459-ab6b-5974-a664-67c51a35ef21
+
+	measure 'Доля покупателей' = SUM ( score_hist[share_buyers] )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 15c2c281-a515-54a4-9ace-526e1b45b052
+
+	measure 'Доля непокупателей' = SUM ( score_hist[share_non_buyers] )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 276d78c2-aabd-55a8-92d8-1d97909fe1dc
+
+	measure 'Покупателей в корзине скора' = DIVIDE ( SUM ( score_hist[n_buyers] ), SUM ( score_hist[n_users] ) )
+		formatString: 0.0%
+		displayFolder: Скоринг
+		lineageTag: 7b93bde6-663b-52ba-96f9-3d265e94d438
+
+	column bin_order
+		dataType: int64
+		formatString: 0
+		lineageTag: df0c5df0-37e5-5046-95f9-0f283cace854
+		summarizeBy: none
+		sourceColumn: bin_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column bin_label
+		dataType: string
+		lineageTag: 97f0db6a-5dba-5a9d-92c1-5eb8ee49e056
+		summarizeBy: none
+		sourceColumn: bin_label
+		sortByColumn: bin_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column bin_low
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 337609d7-3888-5302-b286-940717c06654
+		summarizeBy: none
+		sourceColumn: bin_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column bin_high
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 69d2be2b-b08a-5e62-83fb-5b857d678bf1
+		summarizeBy: none
+		sourceColumn: bin_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_buyers
+		dataType: int64
+		formatString: #,0
+		lineageTag: a75d5e6a-6498-58c9-aef1-f26349874adc
+		summarizeBy: sum
+		sourceColumn: n_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_non_buyers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 91a9a1a9-3577-5ea9-b63b-aa78d3728532
+		summarizeBy: sum
+		sourceColumn: n_non_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_users
+		dataType: int64
+		formatString: #,0
+		lineageTag: edeaab3b-03d9-5f0b-97b5-20cd8a95ae26
+		summarizeBy: sum
+		sourceColumn: n_users
+
+		annotation SummarizationSetBy = Automatic
+
+	column buyer_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6d80c938-0cc2-5cec-b49b-dc770341f3ef
+		summarizeBy: sum
+		sourceColumn: buyer_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_buyers
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 935b1051-e0e5-5cd1-9266-e92fe4ff3671
+		summarizeBy: sum
+		sourceColumn: share_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_non_buyers
+		dataType: double
+		formatString: 0.0%
+		lineageTag: eeacf4c3-26af-5efd-967a-cf43a19d720f
+		summarizeBy: sum
+		sourceColumn: share_non_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	partition score_hist = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\score_hist.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"bin_order", Int64.Type}, {"bin_label", type text}, {"bin_low", type number}, {"bin_high", type number}, {"n_buyers", Int64.Type}, {"n_non_buyers", Int64.Type}, {"n_users", Int64.Type}, {"buyer_rate", type number}, {"share_buyers", type number}, {"share_non_buyers", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

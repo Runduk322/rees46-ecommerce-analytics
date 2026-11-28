@@ -1,0 +1,72 @@
+table abc_summary
+	lineageTag: e5d37b0d-e61e-5f8a-91a2-0f2fff478bfc
+
+	measure 'Товаров в классе' = SUM ( abc_summary[n_products] )
+		formatString: #,0
+		displayFolder: Цены и ассортимент
+		lineageTag: 0b8c31d2-a6bc-570a-b000-1de0eca1798d
+
+	measure 'Доля товаров' = SUM ( abc_summary[product_share] )
+		formatString: 0.0%
+		displayFolder: Цены и ассортимент
+		lineageTag: 7f092fb7-a6c4-54c4-aa6d-a1cf262c9c56
+
+	measure 'Доля выручки' = SUM ( abc_summary[revenue_share] )
+		formatString: 0.0%
+		displayFolder: Цены и ассортимент
+		lineageTag: b32d8582-aa27-5e0d-b632-eec772a308c6
+
+	column abc_class
+		dataType: string
+		lineageTag: a7634ff1-1cfd-56af-b11b-7825871a7fb2
+		summarizeBy: none
+		sourceColumn: abc_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_products
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8016a611-699b-5366-90dd-5897fc656042
+		summarizeBy: sum
+		sourceColumn: n_products
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: d7cdebc7-006f-5c18-8418-0a07826b92f3
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 70f08fbc-d825-5fd6-887f-00c2c7de2bde
+		summarizeBy: sum
+		sourceColumn: revenue_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ff6c5f45-821b-521e-a2df-0f838f9b7fca
+		summarizeBy: sum
+		sourceColumn: product_share
+
+		annotation SummarizationSetBy = Automatic
+
+	partition abc_summary = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\abc_summary.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"abc_class", type text}, {"n_products", Int64.Type}, {"revenue", type number}, {"revenue_share", type number}, {"product_share", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

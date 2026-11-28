@@ -1,0 +1,8 @@
+relationship c8b5c5e3-c6c3-52dd-a738-1bbfd35cf035
+	fromColumn: kpi_daily.date
+	toColumn: dim_date.date
+
+relationship 23ad2e99-2740-5693-af30-ea2fc21e8a1f
+	fromColumn: gmv_daily.date
+	toColumn: dim_date.date
+

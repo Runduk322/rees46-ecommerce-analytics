@@ -1,0 +1,58 @@
+table category_revenue
+	lineageTag: 002845e0-18f9-5813-9c8c-ad71c311a4a0
+
+	measure 'Выручка категории (млн у.е.)' = DIVIDE ( SUM ( category_revenue[revenue] ), 1000000 )
+		formatString: #,0.0
+		displayFolder: Цены и ассортимент
+		lineageTag: 0882697a-7e73-5a0c-afe9-5d63bc4e2a20
+
+	measure 'Доля выручки категории' = SUM ( category_revenue[share] )
+		formatString: 0.0%
+		displayFolder: Цены и ассортимент
+		lineageTag: 096049bc-c5e6-501a-be04-5e45bce97c16
+
+	column category_l1
+		dataType: string
+		lineageTag: bbdb5a57-c1c2-5d48-a1ea-b26d5b69583b
+		summarizeBy: none
+		sourceColumn: category_l1
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: 6b9dcded-d8f6-594b-9ceb-bfb87ffef5db
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchases
+		dataType: int64
+		formatString: #,0
+		lineageTag: c45f5d7b-dc41-5f50-bce7-c30215f0a288
+		summarizeBy: sum
+		sourceColumn: purchases
+
+		annotation SummarizationSetBy = Automatic
+
+	column share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 7f7343f1-4080-5793-be16-8aa81e69a53e
+		summarizeBy: sum
+		sourceColumn: share
+
+		annotation SummarizationSetBy = Automatic
+
+	partition category_revenue = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\category_revenue.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"category_l1", type text}, {"revenue", type number}, {"purchases", Int64.Type}, {"share", type number}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table

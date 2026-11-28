@@ -1,0 +1,3 @@
+# Power BI: локальные настройки и кэш данных модели (рекомендация Microsoft для PBIP)
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

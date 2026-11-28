@@ -1,0 +1,23 @@
+model Model
+	culture: ru-RU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: ru-RU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "dim_date", "kpi_daily", "gmv_daily", "funnel_by_category", "category_revenue", "abc_summary", "elasticity_by_category", "cohort_retention", "capture_curve", "score_hist"]
+
+ref table dim_date
+ref table kpi_daily
+ref table gmv_daily
+ref table funnel_by_category
+ref table category_revenue
+ref table abc_summary
+ref table elasticity_by_category
+ref table cohort_retention
+ref table capture_curve
+ref table score_hist
+

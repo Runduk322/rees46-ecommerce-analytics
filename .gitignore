@@ -9,3 +9,7 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 models/
+
+# Агрегаты для дашборда Power BI коммитятся (python -m src.export), сырьё и модели - нет
+!dashboard/data/
+!dashboard/data/*.parquet

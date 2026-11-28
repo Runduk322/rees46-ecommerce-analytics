@@ -1,0 +1,161 @@
+table kpi_daily
+	lineageTag: 31feedaf-4746-5452-a060-ea99a1c45b70
+
+	measure 'DAU (среднее)' = AVERAGE ( kpi_daily[dau] )
+		formatString: #,0
+		displayFolder: Воронка и продукт
+		lineageTag: 25981d6b-eb90-54d6-a047-867ef13fd630
+
+	measure 'Сессии' = SUM ( kpi_daily[sessions] )
+		formatString: #,0
+		displayFolder: Воронка и продукт
+		lineageTag: 4e8a153a-5714-5d97-8757-69d139b6f22d
+
+	measure 'Сессии с просмотром' = SUM ( kpi_daily[sessions_view] )
+		formatString: #,0
+		displayFolder: Воронка и продукт
+		lineageTag: 2026ea87-5987-56b8-9c8d-88cc8c468f6a
+
+	measure 'Сессии с корзиной' = SUM ( kpi_daily[sessions_cart] )
+		formatString: #,0
+		displayFolder: Воронка и продукт
+		lineageTag: 34aff387-4fb3-5c6b-bd6c-f24898cd98f6
+
+	measure 'Сессии с покупкой' = SUM ( kpi_daily[sessions_purchase] )
+		formatString: #,0
+		displayFolder: Воронка и продукт
+		lineageTag: 9c78a3c6-f82b-5775-9423-2b3b0a67fbda
+
+	measure 'Конверсия просмотр → корзина' = DIVIDE ( [Сессии с корзиной], [Сессии с просмотром] )
+		formatString: 0.0%
+		displayFolder: Воронка и продукт
+		lineageTag: 66edaaa7-576d-52c4-97ce-e553739b4f2c
+
+	measure 'Конверсия корзина → покупка' = DIVIDE ( [Сессии с покупкой], [Сессии с корзиной] )
+		formatString: 0.0%
+		displayFolder: Воронка и продукт
+		lineageTag: b1cce951-84ef-5961-b5c1-d0fc76239c08
+
+	measure 'Конверсия просмотр → покупка' = DIVIDE ( [Сессии с покупкой], [Сессии с просмотром] )
+		formatString: 0.0%
+		displayFolder: Воронка и продукт
+		lineageTag: 3c4f9299-6da9-5b83-b070-14582fd4fcdf
+
+	measure 'GMV (у.е.)' = SUM ( kpi_daily[gmv] )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: eea521fe-3cd4-516a-b635-46b19c1f3a5f
+
+	measure 'GMV (млн у.е.)' = DIVIDE ( SUM ( kpi_daily[gmv] ), 1000000 )
+		formatString: #,0.0
+		displayFolder: Выручка
+		lineageTag: d56f2dfe-399c-5b95-8b68-fa4e256317b8
+
+	measure 'Заказы' = SUM ( kpi_daily[orders] )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: 6669303a-3445-53c4-a583-35326ba96675
+
+	measure 'Покупки' = SUM ( kpi_daily[purchases] )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: 1d4207ff-0e12-508f-966d-af30e120353c
+
+	measure 'Средний чек (у.е.)' = DIVIDE ( [GMV (у.е.)], [Заказы] )
+		formatString: #,0
+		displayFolder: Выручка
+		lineageTag: c7bbe9ae-18c2-5ca0-8370-cb490d776813
+
+	column date
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: f4a73fd9-ad4f-5499-8d22-9fb7838a3bce
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dau
+		dataType: int64
+		formatString: #,0
+		lineageTag: 161c4b95-aa45-58c8-a6f8-b20f7279af06
+		summarizeBy: sum
+		sourceColumn: dau
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions
+		dataType: int64
+		formatString: #,0
+		lineageTag: fab433a4-4cf7-50a7-8084-a4a5bf9995d5
+		summarizeBy: sum
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions_view
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2db4e041-fcc4-5264-8ff7-e525cd67a3bc
+		summarizeBy: sum
+		sourceColumn: sessions_view
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions_cart
+		dataType: int64
+		formatString: #,0
+		lineageTag: 54537ea5-bfdf-5efc-a15a-bd4707e42906
+		summarizeBy: sum
+		sourceColumn: sessions_cart
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions_purchase
+		dataType: int64
+		formatString: #,0
+		lineageTag: f465eb37-1d09-5dad-9f7e-c9a14a71fb59
+		summarizeBy: sum
+		sourceColumn: sessions_purchase
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchases
+		dataType: int64
+		formatString: #,0
+		lineageTag: 33aafe08-975a-5ba0-bb14-ad76f06a9888
+		summarizeBy: sum
+		sourceColumn: purchases
+
+		annotation SummarizationSetBy = Automatic
+
+	column gmv
+		dataType: double
+		formatString: #,0
+		lineageTag: 3ef66c09-bb9f-5f98-aa64-721af2e6203c
+		summarizeBy: sum
+		sourceColumn: gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2da0ce01-7d15-5cb2-b30f-cb44d45cfe3e
+		summarizeBy: sum
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = Automatic
+
+	partition kpi_daily = m
+		mode: import
+		source =
+				let
+				    Источник = Parquet.Document(File.Contents(DataFolder & "\kpi_daily.parquet")),
+				    Типы = Table.TransformColumnTypes(Источник, {{"date", type date}, {"dau", Int64.Type}, {"sessions", Int64.Type}, {"sessions_view", Int64.Type}, {"sessions_cart", Int64.Type}, {"sessions_purchase", Int64.Type}, {"purchases", Int64.Type}, {"gmv", type number}, {"orders", Int64.Type}})
+				in
+				    Типы
+
+	annotation PBI_ResultType = Table
